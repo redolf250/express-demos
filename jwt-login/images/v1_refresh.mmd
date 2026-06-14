@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant Client
+    participant Server
+    participant Redis
+
+    Client->>Server: POST /api/v1/refresh (refreshToken)
+    Server->>Server: Hash Refresh Token
+    Server->>Redis: GET jwt_refresh:hash
+    alt Token Not Found
+        Server-->>Client: 403 Forbidden
+    else Token Found
+        Server->>Redis: DEL jwt_refresh:old_hash
+        Server->>Server: Generate new Refresh Token
+        Server->>Server: Hash new Refresh Token
+        Server->>Redis: SETEX jwt_refresh:new_hash session_data
+        Server->>Server: Generate new Access Token
+        Server-->>Client: 200 OK (New AccessToken, New RefreshToken)
+    end

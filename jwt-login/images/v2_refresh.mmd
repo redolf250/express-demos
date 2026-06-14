@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Client
+    participant Server
+    participant Redis
+
+    Client->>Server: POST /api/v2/refresh (Cookie: refreshToken)
+    Server->>Server: Get refreshToken from Cookie
+    alt Cookie Missing
+        Server-->>Client: 401 Unauthorized
+    else Cookie Present
+        Server->>Server: Hash Refresh Token
+        Server->>Redis: GET jwt_refresh:hash
+        alt Session Not Found
+            Server-->>Client: 403 Forbidden
+        else Session Found
+            Server->>Redis: DEL jwt_refresh:old_hash
+            Server->>Server: Generate new Refresh Token
+            Server->>Server: Hash new Refresh Token
+            Server->>Redis: SETEX jwt_refresh:new_hash session_data
+            Server->>Server: Set NEW HTTP-Only Cookie (refreshToken)
+            Server->>Server: Generate new Access Token
+            Server-->>Client: 200 OK (AccessToken)
+        end
+    end

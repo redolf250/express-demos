@@ -1,0 +1,20 @@
+{
+  "name": "jwt-login-test",
+  "version": "1.0.0",
+  "description": "jwt flow text",
+  "license": "ISC",
+  "author": "Redolf ASAMANING",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "jwt-dev": "nodemon --exec node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
+    "ioredis": "^5.10.1",
+    "jsonwebtoken": "^9.0.3",
+    "nodemon": "^3.1.14"
+  }
+}

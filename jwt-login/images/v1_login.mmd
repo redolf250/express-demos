@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Client
+    participant Server
+    participant Redis
+
+    Client->>Server: POST /api/v1/login (email, password)
+    Server->>Server: Validate credentials
+    alt Invalid Credentials
+        Server-->>Client: 401 Unauthorized
+    else Valid Credentials
+        Server->>Server: Generate Access Token (JWT)
+        Server->>Server: Generate Refresh Token (Random Hex)
+        Server->>Server: Hash Refresh Token (SHA256)
+        Server->>Redis: SETEX jwt_refresh:hash session_data (30 days)
+        Server-->>Client: 200 OK (AccessToken, RefreshToken)
+    end

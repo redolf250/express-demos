@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Client
+    participant Server
+
+    Client->>Server: GET /api/v1/profile (Header: Authorization: Bearer <token>)
+    Server->>Server: Verify Access Token (JWT)
+    alt Token Invalid/Expired
+        Server-->>Client: 403 Forbidden / 401 Unauthorized
+    else Token Valid
+        Server-->>Client: 200 OK (Welcome back!, User Data)
+    end

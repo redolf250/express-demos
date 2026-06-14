@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Client
+    participant Server
+    participant Redis
+
+    Client->>Server: POST /api/v2/logout (Cookie: refreshToken)
+    Server->>Server: Get refreshToken from Cookie
+    alt Cookie Missing
+        Server-->>Client: 200 OK (Already logged out)
+    else Cookie Present
+        Server->>Server: Hash Refresh Token
+        Server->>Redis: DEL jwt_refresh:hash
+        Server->>Server: Clear HTTP-Only Cookie
+        Server-->>Client: 200 OK (Logged out successfully)
+    end
